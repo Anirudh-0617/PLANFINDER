@@ -1,0 +1,1190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PLAN FINDER - All App Subscriptions</title>
+    <style>
+        :root {
+            /* Light theme variables */
+            --bg-primary: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            --bg-secondary: rgba(255, 255, 255, 0.95);
+            --bg-glass: rgba(255, 255, 255, 0.1);
+            --text-primary: #333;
+            --text-secondary: #666;
+            --text-light: white;
+            --card-shadow: 0 15px 35px rgba(0, 0, 0, 0.1);
+            --card-hover-shadow: 0 25px 50px rgba(0, 0, 0, 0.15);
+            --accent-color: #4CAF50;
+            --danger-color: #f44336;
+            --border-color: rgba(255, 255, 255, 0.3);
+        }
+
+        [data-theme="dark"] {
+            /* Dark theme variables */
+            --bg-primary: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+            --bg-secondary: rgba(45, 45, 60, 0.95);
+            --bg-glass: rgba(255, 255, 255, 0.05);
+            --text-primary: #e0e0e0;
+            --text-secondary: #b0b0b0;
+            --text-light: #f0f0f0;
+            --card-shadow: 0 15px 35px rgba(0, 0, 0, 0.3);
+            --card-hover-shadow: 0 25px 50px rgba(0, 0, 0, 0.4);
+            --accent-color: #66bb6a;
+            --danger-color: #ef5350;
+            --border-color: rgba(255, 255, 255, 0.1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: var(--bg-primary);
+            min-height: 100vh;
+            color: var(--text-primary);
+            transition: all 0.3s ease;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 40px;
+            color: var(--text-light);
+            position: relative;
+        }
+
+        .theme-toggle {
+            position: absolute;
+            top: 0;
+            right: 0;
+            background: var(--bg-glass);
+            border: 2px solid var(--border-color);
+            border-radius: 50px;
+            padding: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            backdrop-filter: blur(10px);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: var(--text-light);
+            font-size: 14px;
+            font-weight: 500;
+        }
+
+        .theme-toggle:hover {
+            background: rgba(255, 255, 255, 0.15);
+            transform: scale(1.05);
+        }
+
+        .theme-icon {
+            font-size: 18px;
+            transition: transform 0.3s ease;
+        }
+
+        .theme-toggle:hover .theme-icon {
+            transform: rotate(180deg);
+        }
+
+        h1 {
+            font-size: 3.5rem;
+            margin-bottom: 15px;
+            text-shadow: 2px 2px 8px rgba(0,0,0,0.3);
+            background: linear-gradient(45deg, #fff, #f0f8ff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            font-weight: 700;
+        }
+
+        .subtitle {
+            font-size: 1.3rem;
+            opacity: 0.9;
+            margin-bottom: 20px;
+        }
+
+        .controls {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            background: var(--bg-glass);
+            padding: 25px;
+            border-radius: 20px;
+            backdrop-filter: blur(15px);
+            border: 1px solid var(--border-color);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+        }
+
+        .search-container {
+            position: relative;
+            flex: 1;
+            max-width: 450px;
+        }
+
+        .search-bar {
+            width: 100%;
+            padding: 15px 50px 15px 20px;
+            border: none;
+            border-radius: 30px;
+            font-size: 16px;
+            outline: none;
+            background: var(--bg-secondary);
+            color: var(--text-primary);
+            box-shadow: inset 0 2px 10px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s ease;
+        }
+
+        .search-bar:focus {
+            transform: scale(1.02);
+            box-shadow: inset 0 2px 10px rgba(0, 0, 0, 0.1), 0 0 0 3px rgba(102, 126, 234, 0.3);
+        }
+
+        .search-icon {
+            position: absolute;
+            right: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-secondary);
+            font-size: 18px;
+        }
+
+        .filter-buttons {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .filter-btn {
+            padding: 12px 24px;
+            border: 2px solid var(--border-color);
+            background: var(--bg-glass);
+            color: var(--text-light);
+            border-radius: 25px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 500;
+            font-size: 14px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .filter-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+            transition: left 0.5s;
+        }
+
+        .filter-btn:hover::before {
+            left: 100%;
+        }
+
+        .filter-btn:hover,
+        .filter-btn.active {
+            background: rgba(255, 255, 255, 0.2);
+            border-color: rgba(255, 255, 255, 0.5);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+        }
+
+        .subscribed-section {
+            margin-bottom: 50px;
+        }
+
+        .section-title {
+            color: var(--text-light);
+            font-size: 2rem;
+            margin-bottom: 25px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            font-weight: 600;
+        }
+
+        .badge {
+            background: linear-gradient(45deg, var(--accent-color), #45a049);
+            color: white;
+            padding: 8px 20px;
+            border-radius: 25px;
+            font-size: 0.85rem;
+            font-weight: bold;
+            box-shadow: 0 5px 15px rgba(76, 175, 80, 0.3);
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        .apps-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+            gap: 30px;
+            margin-bottom: 50px;
+        }
+
+        .app-card {
+            background: var(--bg-secondary);
+            border-radius: 25px;
+            padding: 30px;
+            box-shadow: var(--card-shadow);
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            position: relative;
+            overflow: hidden;
+            border: 1px solid var(--border-color);
+        }
+
+        .app-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, #667eea, #764ba2, #f093fb, #f5576c);
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .app-card:hover {
+            transform: translateY(-8px) scale(1.02);
+            box-shadow: var(--card-hover-shadow);
+        }
+
+        .app-card:hover::before {
+            opacity: 1;
+        }
+
+        .app-card.subscribed {
+            border: 3px solid var(--accent-color);
+            background: linear-gradient(135deg, var(--bg-secondary) 0%, rgba(76, 175, 80, 0.05) 100%);
+        }
+
+        .app-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .app-icon {
+            width: 60px;
+            height: 60px;
+            border-radius: 18px;
+            margin-right: 20px;
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            font-size: 24px;
+            box-shadow: 0 8px 25px rgba(102, 126, 234, 0.3);
+            transition: transform 0.3s ease;
+        }
+
+        .app-card:hover .app-icon {
+            transform: rotate(5deg) scale(1.1);
+        }
+
+        .app-info h3 {
+            font-size: 1.5rem;
+            color: var(--text-primary);
+            margin-bottom: 8px;
+            font-weight: 600;
+        }
+
+        .app-category {
+            color: var(--text-secondary);
+            font-size: 0.95rem;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            font-weight: 500;
+        }
+
+        .pricing {
+            margin: 25px 0;
+            text-align: center;
+            padding: 20px;
+            background: linear-gradient(135deg, rgba(102, 126, 234, 0.1), rgba(118, 75, 162, 0.1));
+            border-radius: 15px;
+            border: 1px solid var(--border-color);
+        }
+
+        .price {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: var(--accent-color);
+            margin-bottom: 8px;
+            text-shadow: 0 2px 10px rgba(76, 175, 80, 0.3);
+        }
+
+        .price-period {
+            color: var(--text-secondary);
+            font-size: 1rem;
+            font-weight: 500;
+        }
+
+        .features {
+            margin: 25px 0;
+        }
+
+        .features ul {
+            list-style: none;
+            padding: 0;
+        }
+
+        .features li {
+            padding: 8px 0;
+            color: var(--text-primary);
+            position: relative;
+            padding-left: 30px;
+            font-size: 15px;
+            transition: all 0.3s ease;
+        }
+
+        .features li:before {
+            content: "✓";
+            color: var(--accent-color);
+            font-weight: bold;
+            position: absolute;
+            left: 0;
+            font-size: 18px;
+        }
+
+        .features li:hover {
+            transform: translateX(5px);
+            color: var(--accent-color);
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 12px;
+            margin-top: 25px;
+        }
+
+        .subscribe-btn {
+            flex: 1;
+            padding: 15px 25px;
+            background: linear-gradient(45deg, var(--accent-color), #45a049);
+            color: white;
+            border: none;
+            border-radius: 15px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            text-align: center;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .subscribe-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+            transition: left 0.5s;
+        }
+
+        .subscribe-btn:hover::before {
+            left: 100%;
+        }
+
+        .subscribe-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 25px rgba(76, 175, 80, 0.4);
+        }
+
+        .subscribe-btn.subscribed {
+            background: linear-gradient(45deg, var(--danger-color), #d32f2f);
+        }
+
+        .subscribe-btn.subscribed:hover {
+            box-shadow: 0 10px 25px rgba(244, 67, 54, 0.4);
+        }
+
+        .subscribed-indicator {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: linear-gradient(45deg, var(--accent-color), #45a049);
+            color: white;
+            padding: 8px 15px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: bold;
+            box-shadow: 0 5px 15px rgba(76, 175, 80, 0.3);
+            animation: bounce 1s ease-in-out;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+
+        .stats {
+            display: flex;
+            justify-content: center;
+            gap: 50px;
+            margin: 50px 0;
+            color: var(--text-light);
+        }
+
+        .stat {
+            text-align: center;
+            background: var(--bg-glass);
+            padding: 25px;
+            border-radius: 20px;
+            backdrop-filter: blur(15px);
+            border: 1px solid var(--border-color);
+            min-width: 150px;
+            transition: all 0.3s ease;
+        }
+
+        .stat:hover {
+            transform: translateY(-5px);
+            background: rgba(255, 255, 255, 0.15);
+        }
+
+        .stat-number {
+            font-size: 3rem;
+            font-weight: 700;
+            display: block;
+            margin-bottom: 8px;
+            background: linear-gradient(45deg, #fff, #f0f8ff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .stat-label {
+            font-size: 1.1rem;
+            opacity: 0.9;
+            font-weight: 500;
+        }
+
+        .loading {
+            text-align: center;
+            color: var(--text-light);
+            font-size: 1.3rem;
+            margin: 50px 0;
+        }
+
+        .no-results {
+            text-align: center;
+            color: var(--text-light);
+            font-size: 1.3rem;
+            margin: 50px 0;
+            background: var(--bg-glass);
+            padding: 50px;
+            border-radius: 20px;
+            backdrop-filter: blur(15px);
+            border: 1px solid var(--border-color);
+        }
+
+        .floating-action {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            background: linear-gradient(45deg, var(--accent-color), #45a049);
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 60px;
+            height: 60px;
+            font-size: 24px;
+            cursor: pointer;
+            box-shadow: 0 10px 30px rgba(76, 175, 80, 0.4);
+            transition: all 0.3s ease;
+            z-index: 1000;
+        }
+
+        .floating-action:hover {
+            transform: scale(1.1) rotate(90deg);
+            box-shadow: 0 15px 40px rgba(76, 175, 80, 0.6);
+        }
+
+        .cost-breakdown {
+            background: var(--bg-glass);
+            padding: 20px;
+            border-radius: 15px;
+            margin-top: 20px;
+            backdrop-filter: blur(15px);
+            border: 1px solid var(--border-color);
+            color: var(--text-light);
+            text-align: center;
+        }
+
+        .category-chips {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 20px;
+            justify-content: center;
+        }
+
+        .category-chip {
+            background: var(--bg-glass);
+            color: var(--text-light);
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            border: 1px solid var(--border-color);
+            backdrop-filter: blur(10px);
+        }
+
+        @media (max-width: 768px) {
+            .apps-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .controls {
+                flex-direction: column;
+                gap: 20px;
+            }
+
+            .filter-buttons {
+                justify-content: center;
+            }
+
+            h1 {
+                font-size: 2.5rem;
+            }
+
+            .stats {
+                flex-direction: column;
+                gap: 20px;
+                align-items: center;
+            }
+
+            .theme-toggle {
+                position: static;
+                margin-bottom: 20px;
+                align-self: center;
+            }
+
+            header {
+                position: relative;
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .app-card {
+                padding: 20px;
+            }
+
+            .apps-grid {
+                grid-template-columns: 1fr;
+                gap: 20px;
+            }
+
+            .container {
+                padding: 15px;
+            }
+        }
+
+        /* Enhanced animations */
+        .app-card {
+            animation: fadeInUp 0.6s ease-out forwards;
+            opacity: 0;
+            transform: translateY(30px);
+        }
+
+        .app-card:nth-child(1) { animation-delay: 0.1s; }
+        .app-card:nth-child(2) { animation-delay: 0.2s; }
+        .app-card:nth-child(3) { animation-delay: 0.3s; }
+        .app-card:nth-child(4) { animation-delay: 0.4s; }
+        .app-card:nth-child(5) { animation-delay: 0.5s; }
+        .app-card:nth-child(6) { animation-delay: 0.6s; }
+
+        @keyframes fadeInUp {
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Smooth theme transition */
+        * {
+            transition: background-color 0.3s ease, color 0.3s ease, border-color 0.3s ease;
+        }
+    </style>
+</head>
+<body data-theme="light">
+    <div class="container">
+        <header>
+            <button class="theme-toggle" onclick="toggleTheme()">
+                <span class="theme-icon" id="themeIcon">🌙</span>
+                <span id="themeText">Dark Mode</span>
+            </button>
+            <h1>🚀 Premium Plans Hub</h1>
+            <p class="subtitle">Discover and manage all your app subscriptions in one place</p>
+            
+            <div class="category-chips">
+                <span class="category-chip">💡 Smart Management</span>
+                <span class="category-chip">💰 Cost Tracking</span>
+                <span class="category-chip">🔄 Easy Switching</span>
+            </div>
+        </header>
+
+        <div class="controls">
+            <div class="search-container">
+                <input type="text" class="search-bar" id="searchBar" placeholder="Search apps, categories, or features...">
+                <span class="search-icon">🔍</span>
+            </div>
+            <div class="filter-buttons">
+                <button class="filter-btn active" data-category="all">🌟 All Apps</button>
+                <button class="filter-btn" data-category="productivity">💼 Productivity</button>
+                <button class="filter-btn" data-category="streaming">🎬 Streaming</button>
+                <button class="filter-btn" data-category="design">🎨 Design</button>
+                <button class="filter-btn" data-category="cloud">☁️ Cloud Storage</button>
+                <button class="filter-btn" data-category="subscribed">✅ My Subscriptions</button>
+            </div>
+        </div>
+
+        <div class="stats">
+            <div class="stat">
+                <span class="stat-number" id="totalApps">24</span>
+                <span class="stat-label">Total Apps</span>
+            </div>
+            <div class="stat">
+                <span class="stat-number" id="subscribedCount">0</span>
+                <span class="stat-label">Subscribed</span>
+            </div>
+            <div class="stat">
+                <span class="stat-number" id="totalCost">₹0</span>
+                <span class="stat-label">Monthly Cost</span>
+            </div>
+        </div>
+
+        <div class="subscribed-section" id="subscribedSection" style="display: none;">
+            <h2 class="section-title">
+                📱 My Active Subscriptions 
+                <span class="badge" id="subscribedBadge">0 Active</span>
+            </h2>
+            <div class="apps-grid" id="subscribedGrid"></div>
+            
+            <div class="cost-breakdown" id="costBreakdown"></div>
+        </div>
+
+        <h2 class="section-title">🔍 Discover Premium Plans</h2>
+        <div class="apps-grid" id="appsGrid"></div>
+    </div>
+
+    <button class="floating-action" onclick="scrollToTop()" title="Back to top">
+        ↑
+    </button>
+
+    <script>
+        const apps = [
+            {
+                name: "Netflix",
+                category: "streaming",
+                icon: "N",
+                price: 1290,
+                period: "month",
+                link: "https://www.netflix.com/signup",
+                features: ["4K Ultra HD streaming", "Watch on 4 devices", "Download content offline", "No advertisements"]
+            },
+            {
+                name: "Spotify Premium",
+                category: "streaming",
+                icon: "♪",
+                price: 139,
+                period: "month",
+                link: "https://www.spotify.com/premium/",
+                features: ["Ad-free music streaming", "Offline downloads", "High quality audio", "Unlimited skips"]
+            },
+            {
+                name: "Adobe Creative Cloud",
+                category: "design",
+                icon: "Ps",
+                price: 4400,
+                period: "month",
+                link: "https://www.adobe.com/creativecloud/plans.html",
+                features: ["All Adobe applications", "100GB cloud storage", "Premium fonts library", "Portfolio website hosting"]
+            },
+            {
+                name: "Microsoft 365",
+                category: "productivity",
+                icon: "📊",
+                price: 580,
+                period: "month",
+                link: "https://www.microsoft.com/microsoft-365/buy/compare-all-microsoft-365-products",
+                features: ["Office applications suite", "1TB OneDrive storage", "Premium templates", "Advanced security features"]
+            },
+            {
+                name: "Google Workspace",
+                category: "productivity",
+                icon: "G",
+                price: 500,
+                period: "month",
+                link: "https://workspace.google.com/pricing.html",
+                features: ["Custom business email", "100GB cloud storage", "Video conferencing", "Admin control panel"]
+            },
+            {
+                name: "Dropbox Plus",
+                category: "cloud",
+                icon: "📦",
+                price: 830,
+                period: "month",
+                link: "https://www.dropbox.com/plans",
+                features: ["2TB secure storage", "Smart sync technology", "Advanced sharing controls", "Version history tracking"]
+            },
+            {
+                name: "iCloud+",
+                category: "cloud",
+                icon: "☁️",
+                price: 250,
+                period: "month",
+                link: "https://www.apple.com/icloud/",
+                features: ["200GB cloud storage", "Hide My Email service", "Private Relay VPN", "HomeKit video storage"]
+            },
+            {
+                name: "Canva Pro",
+                category: "design",
+                icon: "🎨",
+                price: 1080,
+                period: "month",
+                link: "https://www.canva.com/pricing/",
+                features: ["Premium design templates", "Background remover tool", "Brand kit management", "Unlimited storage space"]
+            },
+            {
+                name: "Notion Plus",
+                category: "productivity",
+                icon: "N",
+                price: 665,
+                period: "month",
+                link: "https://www.notion.so/pricing",
+                features: ["Unlimited content blocks", "Large file uploads", "30-day version history", "Priority customer support"]
+            },
+            {
+                name: "Disney+",
+                category: "streaming",
+                icon: "🏰",
+                price: 665,
+                period: "month",
+                link: "https://www.disneyplus.com/",
+                features: ["Disney exclusive content", "4K streaming quality", "Download for offline", "Multiple user profiles"]
+            },
+            {
+                name: "Prime Video",
+                category: "streaming",
+                icon: "📺",
+                price: 750,
+                period: "month",
+                link: "https://www.amazon.com/amazonprime",
+                features: ["Exclusive original shows", "4K content library", "Ad-free viewing option", "IMDb integration"]
+            },
+            {
+                name: "YouTube Premium",
+                category: "streaming",
+                icon: "▶️",
+                price: 995,
+                period: "month",
+                link: "https://www.youtube.com/premium",
+                features: ["Ad-free video experience", "Background playback", "YouTube Music included", "Offline video downloads"]
+            },
+            {
+                name: "Figma Professional",
+                category: "design",
+                icon: "F",
+                price: 1000,
+                period: "month",
+                link: "https://www.figma.com/pricing/",
+                features: ["Unlimited design projects", "Version history tracking", "Advanced prototyping", "Team design libraries"]
+            },
+            {
+                name: "Slack Pro",
+                category: "productivity",
+                icon: "💬",
+                price: 605,
+                period: "month",
+                link: "https://slack.com/pricing",
+                features: ["Unlimited message history", "10GB file storage", "Guest access controls", "Voice call integration"]
+            },
+            {
+                name: "Zoom Pro",
+                category: "productivity",
+                icon: "📹",
+                price: 1250,
+                period: "month",
+                link: "https://zoom.us/pricing",
+                features: ["Group meeting hosting", "Cloud recording storage", "Admin control features", "Priority customer support"]
+            },
+            {
+                name: "Hulu (No Ads)",
+                category: "streaming",
+                icon: "H",
+                price: 1250,
+                period: "month",
+                link: "https://www.hulu.com/plans",
+                features: ["Ad-free streaming", "Current TV episodes", "Hulu Original series", "Multiple device support"]
+            },
+            {
+                name: "HBO Max",
+                category: "streaming",
+                icon: "🎬",
+                price: 1330,
+                period: "month",
+                link: "https://www.max.com/",
+                features: ["HBO premium content", "Warner Bros movies", "4K streaming quality", "Simultaneous device streams"]
+            },
+            {
+                name: "Apple One",
+                category: "productivity",
+                icon: "🍎",
+                price: 1410,
+                period: "month",
+                link: "https://www.apple.com/apple-one/",
+                features: ["Apple Music access", "iCloud+ storage", "Apple TV+ streaming", "Apple Arcade games"]
+            },
+            {
+                name: "GitHub Pro",
+                category: "productivity",
+                icon: "🐙",
+                price: 335,
+                period: "month",
+                link: "https://github.com/pricing",
+                features: ["Private code repositories", "Protected branch rules", "Code ownership tracking", "GitHub Pages hosting"]
+            },
+            {
+                name: "Evernote Premium",
+                category: "productivity",
+                icon: "🐘",
+                price: 665,
+                period: "month",
+                link: "https://evernote.com/compare-plans",
+                features: ["Unlimited device sync", "20GB monthly uploads", "PDF annotation tools", "Offline note access"]
+            },
+            {
+                name: "Grammarly Premium",
+                category: "productivity",
+                icon: "✍️",
+                price: 1000,
+                period: "month",
+                link: "https://www.grammarly.com/premium",
+                features: ["Advanced grammar checking", "Plagiarism detection", "Vocabulary enhancement", "Writing style guide"]
+            },
+            {
+                name: "LastPass Premium",
+                category: "productivity",
+                icon: "🔐",
+                price: 250,
+                period: "month",
+                link: "https://www.lastpass.com/pricing",
+                features: ["Unlimited password storage", "Dark web monitoring", "Emergency access setup", "Priority customer support"]
+            },
+            {
+                name: "NordVPN",
+                category: "productivity",
+                icon: "🛡️",
+                price: 995,
+                period: "month",
+                link: "https://nordvpn.com/pricing/",
+                features: ["6 simultaneous devices", "No logs privacy policy", "Threat protection suite", "Dedicated IP address"]
+            },
+            {
+                name: "Headspace",
+                category: "productivity",
+                icon: "🧘",
+                price: 1080,
+                period: "month",
+                link: "https://www.headspace.com/subscriptions",
+                features: ["Guided meditation sessions", "Sleep stories collection", "Mindful workout routines", "Focus enhancement music"]
+            }
+        ];
+
+        let subscribedApps = [];
+        let currentFilter = 'all';
+        let searchTerm = '';
+        let currentTheme = 'light';
+
+        function toggleTheme() {
+            currentTheme = currentTheme === 'light' ? 'dark' : 'light';
+            document.body.setAttribute('data-theme', currentTheme);
+            
+            const themeIcon = document.getElementById('themeIcon');
+            const themeText = document.getElementById('themeText');
+            
+            if (currentTheme === 'dark') {
+                themeIcon.textContent = '☀️';
+                themeText.textContent = 'Light Mode';
+            } else {
+                themeIcon.textContent = '🌙';
+                themeText.textContent = 'Dark Mode';
+            }
+        }
+
+        function renderApp(app, isSubscribed = false) {
+            return `
+                <div class="app-card ${isSubscribed ? 'subscribed' : ''}" data-category="${app.category}">
+                    ${isSubscribed ? '<div class="subscribed-indicator">✓ Active</div>' : ''}
+                    <div class="app-header">
+                        <div class="app-icon">${app.icon}</div>
+                        <div class="app-info">
+                            <h3>${app.name}</h3>
+                            <div class="app-category">${app.category}</div>
+                        </div>
+                    </div>
+                    <div class="pricing">
+                        <div class="price">₹${app.price.toFixed(2)}</div>
+                        <div class="price-period">per ${app.period}</div>
+                    </div>
+                    <div class="features">
+                        <ul>
+                            ${app.features.map(feature => `<li>${feature}</li>`).join('')}
+                        </ul>
+                    </div>
+                    <div class="action-buttons">
+                        <button class="subscribe-btn ${isSubscribed ? 'subscribed' : ''}" 
+                                onclick="${isSubscribed ? `unsubscribe('${app.name}')` : `subscribe('${app.name}', '${app.link}')`}">
+                            ${isSubscribed ? '❌ Unsubscribe' : '🔥 Subscribe Now'}
+                        </button>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderApps() {
+            const appsGrid = document.getElementById('appsGrid');
+            const subscribedGrid = document.getElementById('subscribedGrid');
+            const subscribedSection = document.getElementById('subscribedSection');
+
+            let filteredApps = apps;
+
+            // Apply search filter
+            if (searchTerm) {
+                filteredApps = filteredApps.filter(app => 
+                    app.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
+                    app.category.toLowerCase().includes(searchTerm.toLowerCase()) ||
+                    app.features.some(feature => feature.toLowerCase().includes(searchTerm.toLowerCase()))
+                );
+            }
+
+            // Apply category filter
+            if (currentFilter === 'subscribed') {
+                filteredApps = filteredApps.filter(app => subscribedApps.includes(app.name));
+            } else if (currentFilter !== 'all') {
+                filteredApps = filteredApps.filter(app => app.category === currentFilter);
+            }
+
+            // Render main grid
+            if (filteredApps.length === 0) {
+                appsGrid.innerHTML = '<div class="no-results">🔍 No apps found matching your criteria. Try adjusting your search or filters.</div>';
+            } else {
+                appsGrid.innerHTML = filteredApps.map(app => 
+                    renderApp(app, subscribedApps.includes(app.name))
+                ).join('');
+            }
+
+            // Render subscribed apps section
+            const subscribedAppsData = apps.filter(app => subscribedApps.includes(app.name));
+            if (subscribedAppsData.length > 0) {
+                subscribedSection.style.display = 'block';
+                subscribedGrid.innerHTML = subscribedAppsData.map(app => renderApp(app, true)).join('');
+                document.getElementById('subscribedBadge').textContent = `${subscribedAppsData.length} Active`;
+                
+                // Update cost breakdown
+                updateCostBreakdown(subscribedAppsData);
+            } else {
+                subscribedSection.style.display = 'none';
+            }
+
+            updateStats();
+        }
+
+        function updateCostBreakdown(subscribedAppsData) {
+            const costBreakdown = document.getElementById('costBreakdown');
+            const totalCost = subscribedAppsData.reduce((sum, app) => sum + app.price, 0);
+            const yearlyTotal = totalCost * 12;
+            
+            costBreakdown.innerHTML = `
+                <h3 style="margin-bottom: 15px; font-size: 1.2rem;">💰 Cost Breakdown</h3>
+                <div style="display: flex; justify-content: space-around; flex-wrap: wrap; gap: 20px;">
+                    <div>
+                        <strong>Monthly Total:</strong><br>
+                        <span style="font-size: 1.5rem; color: var(--accent-color);">₹${totalCost.toFixed(2)}</span>
+                    </div>
+                    <div>
+                        <strong>Yearly Total:</strong><br>
+                        <span style="font-size: 1.5rem; color: var(--accent-color);">₹${yearlyTotal.toFixed(2)}</span>
+                    </div>
+                    <div>
+                        <strong>Average per App:</strong><br>
+                        <span style="font-size: 1.5rem; color: var(--accent-color);">₹${(totalCost / subscribedAppsData.length).toFixed(2)}</span>
+                    </div>
+                </div>
+            `;
+        }
+
+        function updateStats() {
+            const totalApps = apps.length;
+            const subscribedCount = subscribedApps.length;
+            const totalCost = apps
+                .filter(app => subscribedApps.includes(app.name))
+                .reduce((sum, app) => sum + app.price, 0);
+
+            document.getElementById('totalApps').textContent = totalApps;
+            document.getElementById('subscribedCount').textContent = subscribedCount;
+            document.getElementById('totalCost').textContent = `₹${totalCost.toFixed(2)}`;
+        }
+
+        function subscribe(appName, link) {
+            if (!subscribedApps.includes(appName)) {
+                subscribedApps.push(appName);
+                renderApps();
+                
+                // Enhanced confirmation with animation
+                const confirmation = document.createElement('div');
+                confirmation.style.cssText = `
+                    position: fixed;
+                    top: 50%;
+                    left: 50%;
+                    transform: translate(-50%, -50%);
+                    background: linear-gradient(45deg, var(--accent-color), #45a049);
+                    color: white;
+                    padding: 20px 30px;
+                    border-radius: 15px;
+                    font-size: 1.1rem;
+                    font-weight: bold;
+                    z-index: 1000;
+                    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+                    animation: popIn 0.5s ease-out;
+                `;
+                confirmation.innerHTML = `✅ Added ${appName} to your subscriptions!`;
+                document.body.appendChild(confirmation);
+                
+                setTimeout(() => {
+                    document.body.removeChild(confirmation);
+                    window.open(link, '_blank');
+                }, 1500);
+            }
+        }
+
+        function unsubscribe(appName) {
+            if (confirm(`🤔 Are you sure you want to unsubscribe from ${appName}?`)) {
+                subscribedApps = subscribedApps.filter(name => name !== appName);
+                renderApps();
+                
+                // Show unsubscribe confirmation
+                const confirmation = document.createElement('div');
+                confirmation.style.cssText = `
+                    position: fixed;
+                    top: 50%;
+                    left: 50%;
+                    transform: translate(-50%, -50%);
+                    background: linear-gradient(45deg, var(--danger-color), #d32f2f);
+                    color: white;
+                    padding: 20px 30px;
+                    border-radius: 15px;
+                    font-size: 1.1rem;
+                    font-weight: bold;
+                    z-index: 1000;
+                    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+                `;
+                confirmation.innerHTML = `❌ Unsubscribed from ${appName}`;
+                document.body.appendChild(confirmation);
+                
+                setTimeout(() => {
+                    document.body.removeChild(confirmation);
+                }, 1500);
+            }
+        }
+
+        function scrollToTop() {
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // Event listeners
+        document.getElementById('searchBar').addEventListener('input', (e) => {
+            searchTerm = e.target.value;
+            renderApps();
+        });
+
+        document.querySelectorAll('.filter-btn').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+                e.target.classList.add('active');
+                currentFilter = e.target.dataset.category;
+                renderApps();
+            });
+        });
+
+        // Enhanced keyboard shortcuts
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                document.getElementById('searchBar').value = '';
+                searchTerm = '';
+                renderApps();
+            }
+            if (e.ctrlKey && e.key === 'k') {
+                e.preventDefault();
+                document.getElementById('searchBar').focus();
+            }
+            if (e.ctrlKey && e.key === 't') {
+                e.preventDefault();
+                toggleTheme();
+            }
+        });
+
+        // Auto-save theme preference
+        function loadTheme() {
+            const savedTheme = localStorage?.getItem?.('theme') || 'light';
+            if (savedTheme === 'dark') {
+                toggleTheme();
+            }
+        }
+
+        function saveTheme() {
+            if (localStorage?.setItem) {
+                localStorage.setItem('theme', currentTheme);
+            }
+        }
+
+        // Initialize
+        renderApps();
+        
+        // Add CSS for pop-in animation
+        const style = document.createElement('style');
+        style.textContent = `
+            @keyframes popIn {
+                0% { 
+                    opacity: 0; 
+                    transform: translate(-50%, -50%) scale(0.5); 
+                }
+                100% { 
+                    opacity: 1; 
+                    transform: translate(-50%, -50%) scale(1); 
+                }
+            }
+        `;
+        document.head.appendChild(style);
+    </script>
+</body>
+</html>
